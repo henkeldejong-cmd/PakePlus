@@ -1,6 +1,6 @@
 window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("script");t.src="https://www.googletagmanager.com/gtag/js?id=G-W5GKHM0893",t.async=!0,document.head.appendChild(t);const n=document.createElement("script");n.textContent="window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-W5GKHM0893');",document.body.appendChild(n)});// ==UserScript==
-// @name         SofaScore Win8 All-in-One (Anti-Overheat + Dark + Widescreen + Adblock)
-// @version      3.0
+// @name         SofaScore Win8 Safe (Anti-Overheat + Clean Adblock + Nav)
+// @version      3.1
 // @match        https://*.sofascore.com/*
 // @run-at       document-start
 // @grant        none
@@ -9,7 +9,6 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
 (function () {
   'use strict';
 
-  // Skip iframes (prevents Cloudflare Turnstile & widget duplication)
   if (window.self !== window.top) return;
   if (window.__sofascoreAllInOneLoaded) return;
   window.__sofascoreAllInOneLoaded = true;
@@ -101,10 +100,9 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   );
 
   /* =========================================================================
-     3. CORE CSS: ANTI-OVERHEAT + WIDESCREEN EXPANSION + ADBLOCK + DARK THEME
+     3. CORE CSS: ANTI-OVERHEAT + SAFE ADBLOCK ONLY (No Layout Overrides)
      ========================================================================= */
   const CORE_CSS = `
-    /* --- Anti-Compositor & CPU Overheat Tamer --- */
     *, *::before, *::after {
       will-change: auto !important;
     }
@@ -115,10 +113,7 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
       display: none !important;
     }
 
-    /* --- Hide Right Ad Sidebar & Expand Main/Match Columns --- */
-    div[class*="w_[312px]"],
-    div[class*="w_[300px]"],
-    [id^="ad-"], [class^="ad-"], [id*="google_ads"], ins.adsbygoogle,
+    ins.adsbygoogle,
     iframe[src*="doubleclick"], iframe[src*="googleads"], iframe[src*="adservice"],
     [data-ad-slot], [data-ad-unit], [data-ad-name], [data-testid*="ad-slot"],
     [aria-label="Advertisement"], [id^="div-gpt-ad"],
@@ -126,45 +121,9 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
       display: none !important;
       height: 0 !important;
       min-height: 0 !important;
-      max-height: 0 !important;
       margin: 0 !important;
       padding: 0 !important;
-      border: none !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
       overflow: hidden !important;
-    }
-
-    main div[class*="max-w_[1440px]"],
-    main div[class*="max-w_[1200px]"],
-    main > div {
-      max-width: 100% !important;
-    }
-
-    /* Properly escaped PandaCSS classes + expanded match card overrides */
-    .widget.pb_\\[112px\\],
-    div[class*="card-component"],
-    div[class*="match-detail"],
-    .ss-expanded-panel,
-    .ss-expanded-panel > div {
-      max-width: 100% !important;
-      width: 100% !important;
-      flex: 1 1 auto !important;
-    }
-
-    /* --- Zero-CPU Selective Dark Mode (when html.ss-auto-dark is active) --- */
-    html.ss-auto-dark {
-      filter: invert(0.92) hue-rotate(180deg) !important;
-      background-color: #121214 !important;
-    }
-    html.ss-auto-dark img,
-    html.ss-auto-dark video,
-    html.ss-auto-dark picture,
-    html.ss-auto-dark canvas,
-    html.ss-auto-dark [style*="background-image"],
-    html.ss-auto-dark #__pake-nav-fab,
-    html.ss-auto-dark #__pake-nav-menu {
-      filter: invert(1) hue-rotate(180deg) !important;
     }
   `;
 
@@ -179,49 +138,7 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   }
 
   /* =========================================================================
-     4. DARK THEME LOGIC (Zero-CPU, Respects Manual Toggle)
-     ========================================================================= */
-  const DARK_KEY = '__sofascore_dark_enabled';
-  const isDarkDesired = () => {
-    try { return localStorage.getItem(DARK_KEY) !== '0'; } catch (e) { return true; }
-  };
-
-  function isPageAlreadyDark() {
-    const bg = getComputedStyle(document.body || document.documentElement).backgroundColor;
-    const m = bg.match(/\d+/g);
-    if (!m || m.length < 3) return false;
-    const lum = (0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255;
-    return lum < 0.4;
-  }
-
-  function applyDarkTheme() {
-    if (isCloudflareChallenge()) return;
-    if (isDarkDesired() && !isPageAlreadyDark()) {
-      document.documentElement.classList.add('ss-auto-dark');
-    } else {
-      document.documentElement.classList.remove('ss-auto-dark');
-    }
-  }
-
-  function toggleDarkTheme() {
-    const next = !isDarkDesired();
-    try { localStorage.setItem(DARK_KEY, next ? '1' : '0'); } catch (e) {}
-    if (next && !isPageAlreadyDark()) {
-      document.documentElement.classList.add('ss-auto-dark');
-    } else {
-      document.documentElement.classList.remove('ss-auto-dark');
-    }
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'd') {
-      e.preventDefault();
-      toggleDarkTheme();
-    }
-  });
-
-  /* =========================================================================
-     5. VIDEO AUTOPLAY TAMER (Prevents CPU Spike / Overheating)
+     4. VIDEO AUTOPLAY TAMER (Prevents CPU Spike / Overheating)
      ========================================================================= */
   function tameVideo(video) {
     if (!video || video.dataset.tamed) return;
@@ -245,7 +162,7 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   );
 
   /* =========================================================================
-     6. CLEANERS: "DOWNLOAD THE APP", AD GAPS, & RIGHT-SIDE PANEL EXPANDER
+     5. CLEANERS: "DOWNLOAD THE APP" BANNER & AD GAPS
      ========================================================================= */
   const SAFE_TAGS = new Set(['BODY', 'HTML', 'MAIN', 'ARTICLE', 'HEADER', 'FOOTER', 'NAV']);
   const isEmptyOrAdLabel = (el) => {
@@ -262,7 +179,6 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   }
 
   function hideDownloadBanner() {
-    // Hide Sofascore's floating bottom-left "Download the app" pill
     document.querySelectorAll('a, button, div').forEach((el) => {
       if (el.dataset.ssDlChecked) return;
       const txt = (el.textContent || '').trim().toLowerCase();
@@ -276,7 +192,11 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
           rect.height < 120
         ) {
           el.style.setProperty('display', 'none', 'important');
-          if (el.parentElement && el.parentElement.children.length <= 2 && getComputedStyle(el.parentElement).position === 'fixed') {
+          if (
+            el.parentElement &&
+            el.parentElement.children.length <= 2 &&
+            getComputedStyle(el.parentElement).position === 'fixed'
+          ) {
             el.parentElement.style.setProperty('display', 'none', 'important');
           }
         }
@@ -285,52 +205,12 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
     });
   }
 
-  function expandMatchDetailsPanel() {
-    // Locate the Match Details column via the "FULL PAGE VIEW" button/link
-    const fullPageBtn = Array.from(document.querySelectorAll('a, button')).find(
-      (el) => (el.textContent || '').trim().toUpperCase() === 'FULL PAGE VIEW'
-    );
-    if (!fullPageBtn) return;
-
-    // Walk up to find the Match Details column inside the main multi-column flex/grid row
-    let col = fullPageBtn;
-    for (let i = 0; i < 10; i++) {
-      if (!col.parentElement || SAFE_TAGS.has(col.parentElement.tagName)) break;
-      const pStyle = getComputedStyle(col.parentElement);
-      const isRow =
-        (pStyle.display === 'flex' && pStyle.flexDirection === 'row') ||
-        (pStyle.display === 'grid' && col.parentElement.children.length >= 2);
-      if (isRow && col.parentElement.getBoundingClientRect().width > 800) {
-        // Expand this column to fill the empty right-side ad space
-        col.classList.add('ss-expanded-panel');
-        col.style.setProperty('flex', '1 1 auto', 'important');
-        col.style.setProperty('max-width', '100%', 'important');
-        col.style.setProperty('width', 'auto', 'important');
-
-        // Hide any empty/ad sibling column to the right of the match panel
-        const siblings = Array.from(col.parentElement.children);
-        const myIdx = siblings.indexOf(col);
-        for (let s = myIdx + 1; s < siblings.length; s++) {
-          const sib = siblings[s];
-          const sibRect = sib.getBoundingClientRect();
-          if (sibRect.width > 0 && sibRect.width <= 360) {
-            sib.style.setProperty('display', 'none', 'important');
-          }
-        }
-        break;
-      }
-      col = col.parentElement;
-    }
-  }
-
   function sweepPage() {
     if (isCloudflareChallenge() || !document.body) return;
 
     document.querySelectorAll('video:not([data-tamed])').forEach(tameVideo);
     hideDownloadBanner();
-    expandMatchDetailsPanel();
 
-    // Collapse "Advertisement" labels and empty ad containers
     document.querySelectorAll('div, span, p').forEach((el) => {
       if (el.children.length === 0 && (el.textContent || '').trim().toUpperCase() === 'ADVERTISEMENT') {
         let cur = el;
@@ -347,7 +227,7 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   }
 
   /* =========================================================================
-     7. LIGHTWEIGHT BOTTOM-RIGHT HAMBURGER NAVIGATOR
+     6. LIGHTWEIGHT BOTTOM-RIGHT HAMBURGER NAVIGATOR
      ========================================================================= */
   function mountNavButton() {
     if (document.getElementById('__pake-nav-fab') || !document.body) return;
@@ -382,7 +262,6 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
       menu.appendChild(item);
     };
 
-    addItem('🌙 Toggle Dark Mode', toggleDarkTheme);
     addItem('🌐 Open with Browser', () => {
       const url = location.href;
       if (__PAKE_SHELL_OPEN__) Promise.resolve(__PAKE_SHELL_OPEN__(url)).catch(() => {});
@@ -413,7 +292,7 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
   }
 
   /* =========================================================================
-     8. BOOTSTRAP (Debounced, Low-CPU)
+     7. BOOTSTRAP
      ========================================================================= */
   injectCoreCSS();
 
@@ -424,7 +303,6 @@ window.addEventListener("DOMContentLoaded",()=>{const t=document.createElement("
       return;
     }
     injectCoreCSS();
-    applyDarkTheme();
     sweepPage();
     mountNavButton();
 
